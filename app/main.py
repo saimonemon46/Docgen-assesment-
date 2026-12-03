@@ -27,6 +27,11 @@ def generate(request: ApplicationRequest):
         context["total"],
         application_date=request.application_date,
     )
+    return {
+        "id": doc_id,
+        "file_path": str(file_path),
+        "total": context["total_display"],
+    }
 
 
 @app.get("/documents")

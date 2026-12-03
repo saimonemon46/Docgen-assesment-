@@ -72,3 +72,7 @@
   - Added `application_date` (`YYYY-MM-DD`) column to the `documents` table and updated `save_document()` (with backward-compatible default `application_date=None`) and `POST /generate` to persist `request.application_date`.
   - Updated `init_db()` to inspect `PRAGMA table_info(documents)` on startup and automatically `ALTER TABLE documents ADD COLUMN application_date TEXT` plus backfill existing rows from `substr(created_at, 1, 10)` so `legacy_documents.db` upgrades seamlessly without losing data.
   - Added `monthly_report(year)` using SQL `GROUP BY substr(application_date, 1, 7)`, `COUNT(*)`, and `ROUND(SUM(total_amount), 2)` and exposed it at `GET /reports/monthly?year=<YYYY>`.
+
+### 5. Document download endpoint (`GET /documents/{id}/download`)
+- **Where:** `app/main.py` (`download_document`)
+- **What:** Added `GET /documents/{doc_id}/download` using `FileResponse` with the `.docx` MIME type and filename. Returns HTTP 404 when the document `id` does not exist in SQLite or when the `.docx` file is missing on disk.
