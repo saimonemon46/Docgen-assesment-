@@ -1,6 +1,8 @@
+from pathlib import Path
 from typing import Optional
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse
 
 from app import db
 from app.models import ApplicationRequest
@@ -45,3 +47,18 @@ def documents(name: Optional[str] = None):
 @app.get("/reports/monthly")
 def reports_monthly(year: int):
     return db.monthly_report(year)
+
+
+@app.get("/documents/{doc_id}/download")
+def download_document(doc_id: int):
+    record = db.get_document(doc_id)
+    if not record:
+        raise HTTPException(status_code=404, detail="Document not found")
+    file_path = Path(record["file_path"])
+    if not file_path.is_file():
+        raise HTTPException(status_code=404, detail="Document file not found")
+    return FileResponse(
+        path=str(file_path),
+        media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        filename=file_path.name,
+    )
