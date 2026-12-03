@@ -90,3 +90,11 @@
 ### 2. AI-generated Summary paragraph (Groq LLM + fallback)
 - **Where:** `app/services.py` (`_get_env_value`, `generate_summary`, `build_context`), `templates/application_template.docx`
 - **What:** Added `generate_summary()` to produce a concise 1–2 sentence summary via Groq's Chat Completions API using `GROQ_API_KEY` and `GROQ_MODEL` read strictly from the environment or gitignored `.env` file (never hardcoded or logged). When no key is set or the API call fails, it safely falls back to a deterministic summary string. Added `Summary: {{ summary }}` to `application_template.docx`.
+
+### 3. Legacy database data quality analysis & safe repair script
+- **Where:** `sample_data/legacy_documents.db` (analysis), `scripts/repair_legacy_db.py` (one-time repair tool)
+- **Issues found in `legacy_documents.db`:**
+  1. **Swapped columns (IDs 1–6):** Due to the old `save_document()` parameter-order bug, every legacy row has the file path stored in `applicant_name` (e.g., `'output/Tanvir_Ahmed.docx'`) and the applicant's name stored in `file_path` (e.g., `'Tanvir Ahmed'`).
+  2. **Empty filename for Bangla name (ID 4):** `'রহিম উদ্দিন'` was recorded with path `'output/.docx'` because `safe_filename()` previously stripped all non-ASCII characters.
+  3. **Float precision artifact (ID 5):** `'Nusrat Jahan'` has `total_amount = 0.30000000000000004` due to binary float addition.
+- **How addressed:** Added an idempotent, transactional repair script (`scripts/repair_legacy_db.py`) supporting `--dry-run` and automatic timestamped `.bak` backups before updating swapped columns, `output/.docx` paths (`output/legacy_<id>.docx`), and unrounded `total_amount` values.
