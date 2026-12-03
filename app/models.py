@@ -14,4 +14,5 @@ class ApplicationRequest(BaseModel):
     application_date: str  # ISO format: YYYY-MM-DD
     is_priority: bool = False
     remarks: Optional[str] = None
+    reference_number: Optional[str] = None
     items: List[Item]

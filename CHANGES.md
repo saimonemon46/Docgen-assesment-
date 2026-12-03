@@ -51,3 +51,9 @@
 - **Where:** `app/db.py` — `search_documents()`
 - **Why:** The query interpolated `name` directly with an f-string (`LIKE '%{name}%'`), exposing the endpoint to SQL injection and crashing with `sqlite3.OperationalError` on names containing apostrophes (such as `"Sean O'Brien"`).
 - **How:** Replaced string interpolation with a parameterized query (`WHERE applicant_name LIKE ?`, `(f"%{name}%",)`).
+
+## Part 3: Feature Extensions
+
+### 1. Optional `reference_number` field
+- **Where:** `app/models.py` (`ApplicationRequest`), `app/services.py` (`build_context`), `templates/application_template.docx`
+- **What:** Added optional `reference_number: Optional[str] = None` to `ApplicationRequest`, populated `context["reference_number"]` in `build_context()` only when non-empty, and added a paragraph-level conditional block (`{%p if reference_number %}` / `Reference No: {{ reference_number }}` / `{%p endif %}`) directly under `Applicant Name` in `application_template.docx` so omitted reference numbers produce no empty line or `"None"`.

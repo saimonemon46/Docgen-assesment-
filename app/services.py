@@ -14,9 +14,9 @@ OUTPUT_DIR = BASE_DIR / "output"
 
 
 def build_context(data, context=None):
+    # NOTE: written in a hurry by the previous developer
     if context is None:
         context = {}
-    # NOTE: written in a hurry by the previous developer
     context["applicant_name"] = data["applicant_name"].strip()
     context["address"] = (data.get("address") or "").strip()
     context["application_date"] = format_date(data["application_date"])
@@ -26,6 +26,9 @@ def build_context(data, context=None):
         context["is_priority"] = False
     if data.get("remarks"):
         context["remarks"] = data["remarks"]
+    ref = (data.get("reference_number") or "").strip()
+    if ref:
+        context["reference_number"] = ref
     items = []
     for item in data["items"]:
         new_item = {}
