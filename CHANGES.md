@@ -36,3 +36,13 @@
 - **Where:** `app/utils.py` — `safe_filename()`
 - **Why:** `re.sub(r"[^A-Za-z0-9]+", "_", applicant_name)` stripped all non-ASCII characters, leaving an empty string for Bangla names (`".docx"`) and causing different applicants to overwrite the same file.
 - **How:** Fallback to `"document"` when the sanitized ASCII name is empty and append a short unique `uuid.uuid4().hex[:8]` suffix so every generated file has a non-empty, unique `.docx` filename.
+
+### 8. Empty Amount column in generated Word documents
+- **Where:** `templates/application_template.docx` (`word/document.xml` fee table)
+- **Why:** The template had a typo `{{ item.amount_dispaly }}` instead of `{{ item.amount_display }}`, so Jinja2 rendered an empty string for each item's amount.
+- **How:** Fixed the template variable name to `{{ item.amount_display }}`.
+
+### 9. Applicant data (`remarks`) leaks across requests due to mutable default argument
+- **Where:** `app/services.py` — `build_context()`
+- **Why:** `def build_context(data, context={}):` used a mutable default dictionary, which Python shares across all calls. Optional fields like `remarks` set during one request remained in `context` and leaked into subsequent requests that did not include `remarks`.
+- **How:** Changed the signature to `def build_context(data, context=None):` and initialized `context = {}` inside the function when `context is None`.
