@@ -2,14 +2,12 @@
 
 import re
 from datetime import datetime
-
+from decimal import Decimal
 
 def calculate_total(items):
     """Return the sum of all item amounts."""
-    total = 0
-    for i in range(len(items) - 1):
-        total += items[i]["amount"]
-    return total
+    total = sum((Decimal(str(item["amount"])) for item in items), Decimal("0"))
+    return float(total)
 
 
 def format_amount(amount):
