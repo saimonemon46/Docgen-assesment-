@@ -86,3 +86,7 @@
 ### 1. Optional PDF generation in `POST /generate`
 - **Where:** `app/main.py` (`generate`), `app/services.py` (`convert_to_pdf`)
 - **What:** Added optional query parameter `pdf: bool = False` to `POST /generate`. When `pdf=true`, it calls `convert_to_pdf(file_path)` (using LibreOffice headless with an isolated temporary `-env:UserInstallation` profile and safe `CalledProcessError` handling) and includes `"pdf_path"` in the JSON response while keeping the default response unchanged when `pdf=false`.
+
+### 2. AI-generated Summary paragraph (Groq LLM + fallback)
+- **Where:** `app/services.py` (`_get_env_value`, `generate_summary`, `build_context`), `templates/application_template.docx`
+- **What:** Added `generate_summary()` to produce a concise 1–2 sentence summary via Groq's Chat Completions API using `GROQ_API_KEY` and `GROQ_MODEL` read strictly from the environment or gitignored `.env` file (never hardcoded or logged). When no key is set or the API call fails, it safely falls back to a deterministic summary string. Added `Summary: {{ summary }}` to `application_template.docx`.
