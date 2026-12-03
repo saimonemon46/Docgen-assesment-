@@ -15,4 +15,5 @@ class ApplicationRequest(BaseModel):
     is_priority: bool = False
     remarks: Optional[str] = None
     reference_number: Optional[str] = None
+    currency: str = "BDT"
     items: List[Item]

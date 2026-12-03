@@ -29,6 +29,8 @@ def build_context(data, context=None):
     ref = (data.get("reference_number") or "").strip()
     if ref:
         context["reference_number"] = ref
+    context["currency"] = (data.get("currency") or "BDT").strip().upper()
+    
     items = []
     for item in data["items"]:
         new_item = {}

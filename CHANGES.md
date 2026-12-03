@@ -57,3 +57,11 @@
 ### 1. Optional `reference_number` field
 - **Where:** `app/models.py` (`ApplicationRequest`), `app/services.py` (`build_context`), `templates/application_template.docx`
 - **What:** Added optional `reference_number: Optional[str] = None` to `ApplicationRequest`, populated `context["reference_number"]` in `build_context()` only when non-empty, and added a paragraph-level conditional block (`{%p if reference_number %}` / `Reference No: {{ reference_number }}` / `{%p endif %}`) directly under `Applicant Name` in `application_template.docx` so omitted reference numbers produce no empty line or `"None"`.
+
+### 2. Optional `currency` field (default `"BDT"`)
+- **Where:** `app/models.py` (`ApplicationRequest`), `app/services.py` (`build_context`), `templates/application_template.docx`
+- **What:** Added optional `currency: str = "BDT"` to `ApplicationRequest` and normalized `context["currency"] = (data.get("currency") or "BDT").strip().upper()` in `build_context()`. Updated the Word template fee table to render `{{ currency }} {{ item.amount_display }}` and `{{ currency }} {{ total_display }}` so every amount in the document includes the currency (e.g., `BDT 1,500.00` or `USD 15.75`) while keeping `format_amount()`, `amount_display`, and `total_display` backward-compatible with all existing tests.
+
+### 3. Strict input validation (HTTP 422)
+- **Where:** `app/models.py` (`Item`, `ApplicationRequest`)
+- **What:** Added Pydantic v2 field constraints and validators ensuring `items` is non-empty (`min_length=1`), every `Item.amount` is finite and strictly greater than 0 (`gt=0`, `allow_inf_nan=False`), `applicant_name` and `Item.description` are non-blank, and `application_date` is a real calendar date in strict `YYYY-MM-DD` format and not in the future. Invalid payloads (including `sample_data/request_invalid.json`) now return HTTP 422 with clear validation messages instead of HTTP 500 or broken documents.
