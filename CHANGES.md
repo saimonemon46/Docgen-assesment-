@@ -80,3 +80,9 @@
 ### 6. XML autoescape & automated tests for Part 3 features
 - **Where:** `app/services.py` (`render_document`), `tests/test_features.py`
 - **What:** Enabled `doc.render(context, autoescape=True)` so XML special characters (e.g., `&`, `<`, `>`) in applicant data cannot corrupt generated `.docx` files, and added automated tests covering `reference_number`, `currency`, HTTP 422 validation, legacy DB migration, `GET /reports/monthly`, and `GET /documents/{id}/download`.
+
+## Bonus
+
+### 1. Optional PDF generation in `POST /generate`
+- **Where:** `app/main.py` (`generate`), `app/services.py` (`convert_to_pdf`)
+- **What:** Added optional query parameter `pdf: bool = False` to `POST /generate`. When `pdf=true`, it calls `convert_to_pdf(file_path)` (using LibreOffice headless with an isolated temporary `-env:UserInstallation` profile and safe `CalledProcessError` handling) and includes `"pdf_path"` in the JSON response while keeping the default response unchanged when `pdf=false`.

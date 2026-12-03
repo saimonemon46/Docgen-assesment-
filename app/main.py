@@ -6,7 +6,7 @@ from fastapi.responses import FileResponse
 
 from app import db
 from app.models import ApplicationRequest
-from app.services import build_context, render_document
+from app.services import build_context, convert_to_pdf, render_document
 
 app = FastAPI(title="Application Document Generator")
 
@@ -19,7 +19,7 @@ def health():
 
 
 @app.post("/generate")
-def generate(request: ApplicationRequest):
+def generate(request: ApplicationRequest, pdf: bool = False):
     data = request.model_dump()
     context = build_context(data)
     file_path = render_document(context)
@@ -29,11 +29,15 @@ def generate(request: ApplicationRequest):
         context["total"],
         application_date=request.application_date,
     )
-    return {
+    response = {
         "id": doc_id,
         "file_path": str(file_path),
         "total": context["total_display"],
     }
+    if pdf:
+        pdf_path = convert_to_pdf(file_path)
+        response["pdf_path"] = str(pdf_path) if pdf_path else None
+    return response
 
 
 @app.get("/documents")

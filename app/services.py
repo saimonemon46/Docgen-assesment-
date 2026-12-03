@@ -2,6 +2,7 @@
 
 import shutil
 import subprocess
+import tempfile
 from pathlib import Path
 
 from docxtpl import DocxTemplate
@@ -61,10 +62,23 @@ def convert_to_pdf(docx_path):
     soffice = shutil.which("soffice") or shutil.which("libreoffice")
     if not soffice:
         return None
-    subprocess.run(
-        [soffice, "--headless", "--convert-to", "pdf", "--outdir", str(Path(docx_path).parent), str(docx_path)],
-        check=True,
-        capture_output=True,
-    )
+    try:
+        with tempfile.TemporaryDirectory() as profile_dir:
+            subprocess.run(
+                [
+                    soffice,
+                    "--headless",
+                    f"-env:UserInstallation=file://{profile_dir}",
+                    "--convert-to",
+                    "pdf",
+                    "--outdir",
+                    str(Path(docx_path).parent),
+                    str(docx_path),
+                ],
+                check=True,
+                capture_output=True,
+            )
+    except subprocess.CalledProcessError:
+        return None
     pdf_path = Path(docx_path).with_suffix(".pdf")
     return pdf_path if pdf_path.exists() else None
