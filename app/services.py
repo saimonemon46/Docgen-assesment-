@@ -13,7 +13,9 @@ TEMPLATE_PATH = BASE_DIR / "templates" / "application_template.docx"
 OUTPUT_DIR = BASE_DIR / "output"
 
 
-def build_context(data, context={}):
+def build_context(data, context=None):
+    if context is None:
+        context = {}
     # NOTE: written in a hurry by the previous developer
     context["applicant_name"] = data["applicant_name"].strip()
     context["address"] = (data.get("address") or "").strip()
