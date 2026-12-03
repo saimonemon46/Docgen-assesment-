@@ -76,3 +76,7 @@
 ### 5. Document download endpoint (`GET /documents/{id}/download`)
 - **Where:** `app/main.py` (`download_document`)
 - **What:** Added `GET /documents/{doc_id}/download` using `FileResponse` with the `.docx` MIME type and filename. Returns HTTP 404 when the document `id` does not exist in SQLite or when the `.docx` file is missing on disk.
+
+### 6. XML autoescape & automated tests for Part 3 features
+- **Where:** `app/services.py` (`render_document`), `tests/test_features.py`
+- **What:** Enabled `doc.render(context, autoescape=True)` so XML special characters (e.g., `&`, `<`, `>`) in applicant data cannot corrupt generated `.docx` files, and added automated tests covering `reference_number`, `currency`, HTTP 422 validation, legacy DB migration, `GET /reports/monthly`, and `GET /documents/{id}/download`.
