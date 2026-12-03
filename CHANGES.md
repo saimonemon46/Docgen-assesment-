@@ -65,3 +65,10 @@
 ### 3. Strict input validation (HTTP 422)
 - **Where:** `app/models.py` (`Item`, `ApplicationRequest`)
 - **What:** Added Pydantic v2 field constraints and validators ensuring `items` is non-empty (`min_length=1`), every `Item.amount` is finite and strictly greater than 0 (`gt=0`, `allow_inf_nan=False`), `applicant_name` and `Item.description` are non-blank, and `application_date` is a real calendar date in strict `YYYY-MM-DD` format and not in the future. Invalid payloads (including `sample_data/request_invalid.json`) now return HTTP 422 with clear validation messages instead of HTTP 500 or broken documents.
+
+### 4. `application_date` storage, automatic DB migration, and SQL monthly report
+- **Where:** `app/db.py` (`init_db`, `save_document`, `monthly_report`), `app/main.py` (`generate`, `reports_monthly`)
+- **What:**
+  - Added `application_date` (`YYYY-MM-DD`) column to the `documents` table and updated `save_document()` (with backward-compatible default `application_date=None`) and `POST /generate` to persist `request.application_date`.
+  - Updated `init_db()` to inspect `PRAGMA table_info(documents)` on startup and automatically `ALTER TABLE documents ADD COLUMN application_date TEXT` plus backfill existing rows from `substr(created_at, 1, 10)` so `legacy_documents.db` upgrades seamlessly without losing data.
+  - Added `monthly_report(year)` using SQL `GROUP BY substr(application_date, 1, 7)`, `COUNT(*)`, and `ROUND(SUM(total_amount), 2)` and exposed it at `GET /reports/monthly?year=<YYYY>`.

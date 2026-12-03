@@ -21,12 +21,12 @@ def generate(request: ApplicationRequest):
     data = request.model_dump()
     context = build_context(data)
     file_path = render_document(context)
-    doc_id = db.save_document(context["applicant_name"], str(file_path), context["total"])
-    return {
-        "id": doc_id,
-        "file_path": str(file_path),
-        "total": context["total_display"],
-    }
+    doc_id = db.save_document(
+        context["applicant_name"],
+        str(file_path),
+        context["total"],
+        application_date=request.application_date,
+    )
 
 
 @app.get("/documents")
@@ -34,3 +34,9 @@ def documents(name: Optional[str] = None):
     if name:
         return db.search_documents(name)
     return db.list_documents()
+
+
+
+@app.get("/reports/monthly")
+def reports_monthly(year: int):
+    return db.monthly_report(year)
