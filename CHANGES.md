@@ -46,3 +46,8 @@
 - **Where:** `app/services.py` — `build_context()`
 - **Why:** `def build_context(data, context={}):` used a mutable default dictionary, which Python shares across all calls. Optional fields like `remarks` set during one request remained in `context` and leaked into subsequent requests that did not include `remarks`.
 - **How:** Changed the signature to `def build_context(data, context=None):` and initialized `context = {}` inside the function when `context is None`.
+
+### 10. SQL injection and crash on apostrophes in `search_documents()`
+- **Where:** `app/db.py` — `search_documents()`
+- **Why:** The query interpolated `name` directly with an f-string (`LIKE '%{name}%'`), exposing the endpoint to SQL injection and crashing with `sqlite3.OperationalError` on names containing apostrophes (such as `"Sean O'Brien"`).
+- **How:** Replaced string interpolation with a parameterized query (`WHERE applicant_name LIKE ?`, `(f"%{name}%",)`).
