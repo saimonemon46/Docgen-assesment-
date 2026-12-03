@@ -16,3 +16,23 @@
 - **Where:** `app/utils.py` — `format_amount()`
 - **Why:** Casting with `int(amount)` truncated fractional cents/paisa, turning `1500.5` into `'1,500'` and `25000` into `'25,000'` instead of two decimal places.
 - **How:** Updated the format string to `f"{Decimal(str(amount)):,.2f}"` so amounts always display with thousand separators and two decimal places.
+
+### 4. Wrong month rendered in formatted dates
+- **Where:** `app/utils.py` — `format_date()`
+- **Why:** `d.strftime("%d/%M/%Y")` used `%M` (minutes, producing `00`) instead of `%m` (month).
+- **How:** Changed the format string to `d.strftime("%d/%m/%Y")`.
+
+### 5. Crash when optional `address` is `None` or omitted
+- **Where:** `app/services.py` — `build_context()`
+- **Why:** `data["address"].strip()` assumed `address` is always a string, raising `AttributeError` when `address` was `None`.
+- **How:** Changed it to `(data.get("address") or "").strip()` so missing/`None` addresses safely default to `""`.
+
+### 6. Applicant name and file path swapped in `/documents`
+- **Where:** `app/db.py` — `save_document()`
+- **Why:** The `INSERT` column list was `(applicant_name, file_path, total_amount, created_at)`, but the parameter tuple passed `(file_path, applicant_name, ...)`, swapping the two values in the database.
+- **How:** Corrected the parameter order to `(applicant_name, file_path, total_amount, datetime.now().isoformat())`.
+
+### 7. Non-ASCII (Bangla) names produce `.docx` and overwrite each other
+- **Where:** `app/utils.py` — `safe_filename()`
+- **Why:** `re.sub(r"[^A-Za-z0-9]+", "_", applicant_name)` stripped all non-ASCII characters, leaving an empty string for Bangla names (`".docx"`) and causing different applicants to overwrite the same file.
+- **How:** Fallback to `"document"` when the sanitized ASCII name is empty and append a short unique `uuid.uuid4().hex[:8]` suffix so every generated file has a non-empty, unique `.docx` filename.
