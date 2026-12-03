@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.env
+documents.db
+*.db-journal
+*.db-wal
+*.db-shm
+output/*.docx
+output/*.pdf

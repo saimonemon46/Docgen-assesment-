@@ -1,0 +1,10 @@
+{
+  "applicant_name": "রহিম উদ্দিন",
+  "address": "মিরপুর-২, ঢাকা",
+  "application_date": "2026-12-01",
+  "is_priority": false,
+  "items": [
+    {"description": "Application fee", "amount": 1500},
+    {"description": "Translation", "amount": 800}
+  ]
+}

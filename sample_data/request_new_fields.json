@@ -1,0 +1,12 @@
+{
+  "applicant_name": "Nusrat Jahan",
+  "address": "Agrabad, Chattogram",
+  "application_date": "2026-12-02",
+  "is_priority": true,
+  "reference_number": "YASS-2026-0142",
+  "currency": "USD",
+  "items": [
+    {"description": "Application fee", "amount": 15},
+    {"description": "Express processing", "amount": 25.75}
+  ]
+}

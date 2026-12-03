@@ -1,0 +1,12 @@
+{
+  "applicant_name": "Farzana Akter",
+  "address": "Uttara, Dhaka",
+  "application_date": "2026-12-03",
+  "is_priority": false,
+  "remarks": "Original documents verified by Officer A",
+  "items": [
+    {"description": "Application fee", "amount": 1500},
+    {"description": "Attestation", "amount": 0.1},
+    {"description": "Stamp", "amount": 0.2}
+  ]
+}
